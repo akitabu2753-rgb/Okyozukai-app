@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>りくと＆すず おてつだいクエスト</title>
+<style>
+:root {
+--radius: 16px;
+--font-main: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+margin: 0;
+font-family: var(--font-main);
+min-height: 100vh;
+background: #161a24;
+color: #fff;
+}
+
+/* テーマ別カラー */
+body.theme-riku {
+background: radial-gradient(circle at top, #28334a, #121620 75%);
+color: #f6eed6;
+}
+body.theme-suzu {
+background: linear-gradient(180deg, #ffe7f1 0%, #f1e6ff 55%, #e3f3ff 100%);
+color: #5b3b55;
+}
+body.theme-admin {
+background: #f5efe4;
+color: #3c2f24;
+}
+
+.app-shell {
+max-width: 1120px;
+margin: 0 auto;
+padding: 14px;
+}
+
+/* トップバー */
+.topbar {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+align-items: center;
+justify-content: space-between;
+padding: 12px 16px;
+border-radius: var(--radius);
+margin-bottom: 14px;
+}
+body.theme-riku .topbar {
+background: #1d2434;
+border: 2px solid #c99b43;
+}
+body.theme-suzu .topbar {
+background: rgba(255,255,255,0.88);
+border: 2px solid #f2b5d4;
+}
+body.theme-admin .topbar {
+background: #fff;
+border: 2px solid #d4b895;
+}
+
+.brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.badge {
+padding: 6px 12px;
+border-radius: 999px;
+font-weight: 700;
+font-size: 13px;
+}
+body.theme-riku .badge { background: #362a16; color: #ffd97d; border: 1px solid #c99b43; }
+body.theme-suzu .badge { background: #ffe0ef; color: #9c3b6d; }
+body.theme-admin .badge { background: #efe3d0; color: #5b432c; }
+
+.nav-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+button {
+font-family: var(--font-main);
+border: none;
+border-radius: 12px;
+padding: 10px 14px;
+font-weight: 700;
+font-size: 14px;
+cursor: pointer;
+transition: transform 0.08s ease, opacity 0.15s ease;
+}
+button:active { transform: scale(0.97); }
+.btn-nav { background: #e8e2d5; color: #2b241d; }
+.btn-riku { background: #3b5998; color: #fff; }
+.btn-suzu { background: #f285b5; color: #fff; }
+.btn-admin { background: #6b533b; color: #fff; }
+.btn-ok { background: #2e9e5b; color: #fff; }
+.btn-ng { background: #c94a4a; color: #fff; }
+.btn-shop { background: linear-gradient(180deg, #43b568, #288547); color: #fff; }
+.btn-shop-suzu { background: linear-gradient(180deg, #ff7eb6, #e05293); color: #fff; }
+
+/* ステータスカード */
+.wallet-panel {
+display: grid;
+grid-template-columns: 1.15fr 1fr;
+gap: 14px;
+padding: 16px;
+border-radius: var(--radius);
+margin-bottom: 14px;
+}
+@media (max-width: 760px) { .wallet-panel { grid-template-columns: 1fr; } }
+
+body.theme-riku .wallet-panel {
+background: #1c2230;
+border: 2px solid #b58938;
+}
+body.theme-suzu .wallet-panel {
+background: rgba(255,255,255,0.92);
+border: 2px solid #f0b6d5;
+}
+
+.wallet-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.money-big { font-size: 42px; font-weight: 900; line-height: 1.1; }
+.sub-label { font-size: 13px; opacity: 0.85; margin-bottom: 4px; }
+
+.progress-wrap { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.progress-bar {
+width: 100%;
+height: 18px;
+border-radius: 999px;
+overflow: hidden;
+background: rgba(128,128,128,0.25);
+}
+.progress-fill { height: 100%; transition: width 0.3s ease; }
+body.theme-riku .progress-fill { background: linear-gradient(90deg, #3da9fc, #ffd166); }
+body.theme-suzu .progress-fill { background: linear-gradient(90deg, #ff99c8, #b58cff); }
+
+/* キャラステージ */
+.stage {
+text-align: center;
+padding: 20px 16px;
+border-radius: var(--radius);
+margin-bottom: 14px;
+}
+body.theme-riku .stage {
+background: #151923;
+border: 2px solid #8c6b2f;
+}
+body.theme-suzu .stage {
+background: rgba(255,255,255,0.72);
+border: 2px solid #f3c4dc;
+}
+.avatar-emoji { font-size: 76px; line-height: 1.1; margin: 8px 0; }
+.level-pill {
+display: inline-block;
+padding: 6px 16px;
+border-radius: 999px;
+font-weight: 800;
+font-size: 18px;
+}
+body.theme-riku .level-pill { background: #2c2416; color: #ffe08a; border: 1px solid #d4a349; }
+body.theme-suzu .level-pill { background: #ffe4f1; color: #9c346b; border: 1px solid #f2a7cb; }
+
+/* クエストグリッド */
+.quest-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+gap: 12px;
+}
+.quest-card {
+position: relative;
+padding: 14px 12px;
+border-radius: 14px;
+text-align: center;
+cursor: pointer;
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 6px;
+}
+body.theme-riku .quest-card {
+background: #22293a;
+border: 2px solid #6c7a96;
+color: #fff;
+}
+body.theme-suzu .quest-card {
+background: #fff;
+border: 2px solid #f5bed9;
+color: #5b3b55;
+}
+.quest-card.done-today { opacity: 0.65; }
+.quest-icon { font-size: 32px; }
+.quest-reward {
+font-size: 12px;
+font-weight: 800;
+padding: 2px 8px;
+border-radius: 999px;
+background: #ffd166;
+color: #2b2108;
+}
+.quest-tag {
+font-size: 11px;
+font-weight: 800;
+padding: 2px 7px;
+border-radius: 8px;
+background: #2e9e5b;
+color: #fff;
+}
+
+/* 管理画面 */
+.admin-grid {
+display: grid;
+grid-template-columns: 1.1fr 1fr;
+gap: 14px;
+margin-bottom: 14px;
+}
+@media (max-width: 820px) { .admin-grid { grid-template-columns: 1fr; } }
+.card {
+background: #fff;
+border: 2px solid #dec8ab;
+border-radius: var(--radius);
+padding: 16px;
+}
+.card h3 { margin: 0 0 12px; font-size: 17px; }
+.req-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+padding: 10px 12px;
+border: 1px solid #eadbc6;
+border-radius: 12px;
+margin-bottom: 8px;
+flex-wrap: wrap;
+}
+.req-actions { display: flex; gap: 6px; }
+.kid-box-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .kid-box-row { grid-template-columns: 1fr; } }
+.kid-box {
+border: 2px solid #d9e2ec;
+border-radius: 12px;
+padding: 12px;
+background: #faf8f5;
+}
+.kid-box.suzu-box { border-color: #f4bdd8; background: #fff7fb; }
+.history-list { max-height: 240px; overflow-y: auto; font-size: 13px; }
+.history-row {
+display: flex;
+justify-content: space-between;
+gap: 8px;
+padding: 7px 4px;
+border-bottom: 1px solid #eee3d3;
+}
+
+/* モーダル */
+.modal-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,0.6);
+display: none;
+align-items: center;
+justify-content: center;
+padding: 16px;
+z-index: 50;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+width: 100%;
+max-width: 420px;
+background: #fff;
+color: #2b241d;
+border-radius: 18px;
+padding: 20px;
+}
+.modal input, .modal select {
+width: 100%;
+padding: 10px 12px;
+border-radius: 10px;
+border: 1px solid #cbb9a3;
+font-size: 16px;
+margin: 8px 0 14px;
+font-family: var(--font-main);
+}
+.toast {
+position: fixed;
+bottom: 20px;
+left: 50%;
+transform: translateX(-50%);
+background: rgba(20,24,33,0.94);
+color: #fff;
+padding: 10px 18px;
+border-radius: 999px;
+font-weight: 700;
+font-size: 14px;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.2s ease;
+z-index: 100;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body class="theme-riku">
+<div class="app-shell">
+<div class="topbar">
+<div class="brand-group">
+<span class="badge" id="syncStatus">● リアルタイム同期中</span>
+<span id="headerTitle" style="font-weight:800;font-size:18px;">りくと（7さい）</span>
+</div>
+<div class="nav-buttons">
+<button class="btn-riku" onclick="switchView('riku')">🛡️ りくと</button>
+<button class="btn-suzu" onclick="switchView('suzu')">🎀 すず</button>
+<button class="btn-admin" onclick="openAdminAuth()">⚙️ ママ・パパ管理</button>
+</div>
+</div>
+
+<div id="viewContainer"></div>
+</div>
+
+<!-- おかいもの（つかう）モーダル -->
+<div class="modal-backdrop" id="spendModal">
+<div class="modal">
+<h3 style="margin:0 0 6px;">🛍️ おかいもの（つかう）</h3>
+<p style="margin:0 0 10px;font-size:13px;color:#6b5b4b;">※つかっても「ぼうけん／プリンセスのきろく（るいけい）」はへらないよ！</p>
+<div id="spendKidLabel" style="font-weight:800;"></div>
+<label style="font-size:13px;">つかうきんがく（えん）</label>
+<input type="number" id="spendAmount" min="10" step="10" value="100">
+<label style="font-size:13px;">なにをかった？（メモ）</label>
+<input type="text" id="spendMemo" placeholder="例：おかし、シール">
+<div style="display:flex;gap:8px;justify-content:flex-end;">
+<button class="btn-nav" onclick="closeModal('spendModal')">やめる</button>
+<button class="btn-ok" onclick="confirmSpend()">つかう！</button>
+</div>
+</div>
+</div>
+
+<!-- パスコードモーダル -->
+<div class="modal-backdrop" id="pinModal">
+<div class="modal">
+<h3 style="margin:0 0 6px;">🔒 ママ・パパ管理画面</h3>
+<p style="margin:0 0 8px;font-size:13px;color:#6b5b4b;">パスコードを入力してください（初期設定：1234）</p>
+<input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="4けたのすうじ">
+<div style="display:flex;gap:8px;justify-content:flex-end;">
+<button class="btn-nav" onclick="closeModal('pinModal')">とじる</button>
+<button class="btn-admin" onclick="verifyPin()">ひらく</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";;
+import { getDatabase, ref, onValue, set, push, update, remove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";;
+
+// 修正済みの firebaseConfig
+const firebaseConfig = {
+apiKey: "AIzaSyAwSqNBUZDLmpMHoHlhnqzmfeQTVU5hjf0",
+authDomain: "rikusuzu-okozukai.firebaseapp.com",
+databaseURL: "https://rikusuzu-okozukai-default-rtdb.firebaseio.com";,
+projectId: "rikusuzu-okozukai",
+storageBucket: "rikusuzu-okozukai.firebasestorage.app",
+messagingSenderId: "105574091439",
+appId: "1:105574091439:web:99f4251bdc607de150e25a",
+measurementId: "G-HXHBD1GL5V"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const DEFAULT_QUESTS = {
+riku: [
+{ id: "school", title: "がっこう・がくどう", icon: "🏫", reward: 10, onceDaily: true },
+{ id: "drill", title: "ドリル 1ページ", icon: "📘", reward: 10, onceDaily: false },
+{ id: "shoes", title: "くつならべ", icon: "👟", reward: 10, onceDaily: false },
+{ id: "pee", title: "おしっこふき", icon: "🐶", reward: 10, onceDaily: false },
+{ id: "food", title: "ごはんをあげる", icon: "🥣", reward: 10, onceDaily: false },
+{ id: "bath", title: "おふろそうじ", icon: "🛁", reward: 20, onceDaily: false },
+{ id: "laundry", title: "せんたくたたみ", icon: "👕", reward: 20, onceDaily: false },
+{ id: "poop", title: "うんちおかたづけ", icon: "💩", reward: 50, onceDaily: false },
+{ id: "kanji", title: "1ねんせい かんじ", icon: "字", reward: 100, onceDaily: false },
+{ id: "clock", title: "とけいが よめる", icon: "⏰", reward: 100, onceDaily: false },
+{ id: "bike", title: "じてんしゃ（ほじょなし）", icon: "🚲", reward: 500, onceDaily: false }
+],
+suzu: [
+{ id: "hoikuen", title: "ほいくえん", icon: "🌷", reward: 10, onceDaily: true },
+{ id: "shoes", title: "くつならべ", icon: "🥿", reward: 10, onceDaily: false },
+{ id: "tidy", title: "おかたづけ", icon: "🧸", reward: 10, onceDaily: false },
+{ id: "pee", title: "おしっこ", icon: "🐶", reward: 10, onceDaily: false },
+{ id: "food", title: "ごはん", icon: "🥣", reward: 10, onceDaily: false },
+{ id: "bath", title: "おふろそうじ", icon: "🛁", reward: 20, onceDaily: false },
+{ id: "towel", title: "タオルたたみ", icon: "🧺", reward: 20, onceDaily: false },
+{ id: "poop", title: "うんち", icon: "💩", reward: 50, onceDaily: false },
+{ id: "hiragana", title: "ひらがな", icon: "✏️", reward: 100, onceDaily: false },
+{ id: "katakana", title: "カタカナ", icon: "⭐", reward: 100, onceDaily: false },
+{ id: "vault", title: "とびばこ4だん", icon: "🤸", reward: 500, onceDaily: false }
+]
+};
+
+const RIKU_LEVELS = [
+"みならい せんし", "きのけん ナイト", "かわの ナイト", "どうの ナイト",
+"てつの ナイト", "ぎんの ナイト", "はがねの ナイト", "ミスリル ナイト",
+"ほのおの ナイト", "ひかりの ナイト", "おうごんの ナイト", "でんせつの ゆうしゃ"
+];
+const SUZU_LEVELS = [
+"ちいさな うさぎ", "りぼん プリンセス", "おはな プリンセス", "ほしぞら プリンセス",
+"ゆめいろ プリンセス", "おめかし プリンセス", "まほう プリンセス", "クリスタル プリンセス",
+"にじいろ プリンセス", "ティアラ プリンセス", "ロイヤル プリンセス", "おてつだい クイーン"
+];
+
+let state = {
+kids: {
+riku: { balance: 320, cumulative: 420, clears: 1, lastDaily: "" },
+suzu: { balance: 250, cumulative: 250, clears: 1, lastDaily: "" }
+},
+quests: DEFAULT_QUESTS,
+requests: {},
+history: {},
+pin: "1234"
+};
+
+let currentView = "riku";
+let adminUnlocked = false;
+let spendTargetKid = "riku";
+
+function todayKey() {
+const d = new Date();
+return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function nowLabel() {
+const d = new Date();
+return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+function showToast(msg) {
+const el = document.getElementById("toast");
+el.textContent = msg;
+el.classList.add("show");
+clearTimeout(showToast._t);
+showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+}
+function calcLevel(cum) {
+const idx = Math.min(11, Math.floor(Math.max(0, cum) / 84));
+return { lv: idx + 1, pct: Math.min(100, Math.round((cum / 1000) * 100)) };
+}
+
+// Realtime Database 購読
+const rootRef = ref(db, "okozukaiApp");
+onValue(rootRef, (snap) => {
+const val = snap.val();
+if (!val) {
+set(rootRef, state).catch(() => {});
+return;
+}
+state = {
+kids: {
+riku: { ...state.kids.riku, ...(val.kids?.riku || {}) },
+suzu: { ...state.kids.suzu, ...(val.kids?.suzu || {}) }
+},
+quests: {
+riku: val.quests?.riku || DEFAULT_QUESTS.riku,
+suzu: val.quests?.suzu || DEFAULT_QUESTS.suzu
+},
+requests: val.requests || {},
+history: val.history || {},
+pin: val.pin || "1234"
+};
+document.getElementById("syncStatus").textContent = "● リアルタイム同期中";
+render();
+}, () => {
+document.getElementById("syncStatus").textContent = "⚠ 接続確認中";
+});
+
+function addHistory(kid, text, delta) {
+push(ref(db, "okozukaiApp/history"), {
+kid,
+text,
+delta,
+time: nowLabel(),
+ts: Date.now()
+});
+}
+
+window.switchView = (view) => {
+if (view === "admin" && !adminUnlocked) {
+openAdminAuth();
+return;
+}
+currentView = view;
+render();
+};
+
+window.openAdminAuth = () => {
+document.getElementById("pinInput").value = "";
+document.getElementById("pinModal").classList.add("open");
+};
+window.verifyPin = () => {
+const val = document.getElementById("pinInput").value.trim();
+if (val === String(state.pin || "1234")) {
+adminUnlocked = true;
+currentView = "admin";
+closeModal("pinModal");
+render();
+} else {
+showToast("パスコードがちがうよ");
+}
+};
+window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+
+window.openSpendModal = (kid) => {
+spendTargetKid = kid;
+document.getElementById("spendKidLabel").textContent = kid === "riku" ? "🛡️ りくと（7さい）" : "🎀 すず（5さい）";
+document.getElementById("spendAmount").value = 100;
+document.getElementById("spendMemo").value = "";
+document.getElementById("spendModal").classList.add("open");
+};
+
+window.confirmSpend = async () => {
+const amt = parseInt(document.getElementById("spendAmount").value, 10);
+const memo = (document.getElementById("spendMemo").value || "おかいもの").trim();
+if (!amt || amt <= 0) return showToast("きんがくを入れてね");
+const kidData = state.kids[spendTargetKid];
+if (kidData.balance < amt) return showToast("いまつかえるおかねがたりないよ");
+
+const nextBal = kidData.balance - amt;
+await update(ref(db, `okozukaiApp/kids/${spendTargetKid}`), { balance: nextBal });
+addHistory(spendTargetKid, `${memo}（おかいもの）`, -amt);
+closeModal("spendModal");
+showToast(`${amt}えん つかったよ！累計はそのまま✨`);
+};
+
+window.requestQuest = async (kid, questId) => {
+const q = (state.quests[kid] || []).find(item => item.id === questId);
+if (!q) return;
+const today = todayKey();
+const kidData = state.kids[kid];
+if (q.onceDaily && kidData.lastDaily === today) {
+return showToast("きょうはもう おわってるよ！");
+}
+await push(ref(db, "okozukaiApp/requests"), {
+kid,
+questId: q.id,
+title: q.title,
+icon: q.icon,
+reward: q.reward,
+onceDaily: !!q.onceDaily,
+time: nowLabel()
+});
+showToast(`「${q.title}」を ママ・パパに おねがいしたよ！`);
+};
+
+window.approveRequest = async (reqId) => {
+const r = state.requests[reqId];
+if (!r) return;
+const kid = r.kid;
+const kd = state.kids[kid];
+let nextBal = kd.balance + r.reward;
+let nextCum = kd.cumulative + r.reward;
+let nextClears = kd.clears || 0;
+let nextDaily = r.onceDaily ? todayKey() : kd.lastDaily;
+
+if (nextCum >= 1000) {
+nextClears += Math.floor(nextCum / 1000);
+nextCum = nextCum % 1000;
+showToast("🎉 1,000えん達成！レベルリセット＆達成回数アップ！");
+} else {
+showToast("承認したよ！");
+}
+
+await update(ref(db, `okozukaiApp/kids/${kid}`), {
+balance: nextBal,
+cumulative: nextCum,
+clears: nextClears,
+lastDaily: nextDaily
+});
+await remove(ref(db, `okozukaiApp/requests/${reqId}`));
+addHistory(kid, `${r.title}（承認）`, r.reward);
+};
+
+window.rejectRequest = async (reqId) => {
+await remove(ref(db, `okozukaiApp/requests/${reqId}`));
+showToast("おねがいを キャンセルしたよ");
+};
+
+window.addBonus = async (kid) => {
+const raw = prompt(`${kid === "riku" ? "りくと" : "すず"} に追加するボーナス金額（円）`);
+const amt = parseInt(raw, 10);
+if (!amt || amt <= 0) return;
+const kd = state.kids[kid];
+let nextBal = kd.balance + amt;
+let nextCum = kd.cumulative + amt;
+let nextClears = kd.clears || 0;
+if (nextCum >= 1000) {
+nextClears += Math.floor(nextCum / 1000);
+nextCum = nextCum % 1000;
+}
+await update(ref(db, `okozukaiApp/kids/${kid}`), { balance: nextBal, cumulative: nextCum, clears: nextClears });
+addHistory(kid, "ボーナス追加", amt);
+showToast(`+${amt}円 追加したよ`);
+};
+
+window.addCustomQuest = async () => {
+const kid = document.getElementById("newQuestKid").value;
+const title = document.getElementById("newQuestTitle").value.trim();
+const reward = parseInt(document.getElementById("newQuestReward").value, 10);
+const icon = (document.getElementById("newQuestIcon").value || "⭐").trim();
+if (!title || !reward) return showToast("お手伝い名と金額を入れてね");
+const list = [...(state.quests[kid] || [])];
+list.push({ id: "custom_" + Date.now(), title, icon, reward, onceDaily: false });
+await set(ref(db, `okozukaiApp/quests/${kid}`), list);
+document.getElementById("newQuestTitle").value = "";
+showToast("お手伝いを追加したよ");
+};
+
+function render() {
+const body = document.body;
+const container = document.getElementById("viewContainer");
+const titleEl = document.getElementById("headerTitle");
+
+if (currentView === "admin") {
+body.className = "theme-admin";
+titleEl.textContent = "ママ・パパ管理画面";
+renderAdmin(container);
+return;
+}
+
+const isRiku = currentView === "riku";
+body.className = isRiku ? "theme-riku" : "theme-suzu";
+const kd = state.kids[currentView];
+const lvInfo = calcLevel(kd.cumulative);
+const lvName = (isRiku ? RIKU_LEVELS : SUZU_LEVELS)[lvInfo.lv - 1];
+const quests = state.quests[currentView] || [];
+const today = todayKey();
+
+titleEl.textContent = isRiku
+? `りくと（7さい）｜ゆうしゃたっせい: ${kd.clears}かい`
+: `すず（5さい）｜クイーンたっせい: ${kd.clears}かい`;
+
+container.innerHTML = `
+<div class="wallet-panel">
+<div class="wallet-main">
+<div>
+<div class="sub-label">💰 いま つかえる おかね</div>
+<div class="money-big">${kd.balance} <span style="font-size:20px;">えん</span></div>
+</div>
+<button class="${isRiku ? "btn-shop" : "btn-shop-suzu"}" onclick="openSpendModal('${currentView}')">
+🛍️ おかいもの（つかう）
+</button>
+</div>
+<div class="progress-wrap">
+<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+<span>✨ ${isRiku ? "ぼうけんの きろく（るいけい）" : "プリンセスへの みち（るいけい）"}</span>
+<span>${kd.cumulative} / 1,000 えん（${lvInfo.pct}%）</span>
+</div>
+<div class="progress-bar">
+<div class="progress-fill" style="width:${lvInfo.pct}%;"></div>
+</div>
+<div style="font-size:12px;opacity:0.85;">1,000えんまで あと ${Math.max(0, 1000 - kd.cumulative)}えん！</div>
+</div>
+</div>
+
+<div class="stage">
+<div class="level-pill">Lv.${lvInfo.lv} ${lvName}（${isRiku ? "りくと" : "すず"}）</div>
+<div class="avatar-emoji">${isRiku ? "🛡️" : "👑"}</div>
+<div style="font-size:13px;opacity:0.88;">
+${isRiku ? "そうび：はがねのよろい / はがねのかぶと / はがねのつるぎ / はがねのたて" : "うさぎちゃんと いっしょに おてつだい中！"}
+</div>
+</div>
+
+<div class="quest-grid">
+${quests.map(q => {
+const done = q.onceDaily && kd.lastDaily === today;
+return `
+<div class="quest-card ${done ? "done-today" : ""}" onclick="requestQuest('${currentView}','${q.id}')">
+<span class="quest-reward">+${q.reward}円</span>
+${done ? '<span class="quest-tag">きょうはOK!</span>' : (q.onceDaily ? '<span class="quest-tag" style="background:#3b7dd8;">1にち1かい!</span>' : '')}
+<div class="quest-icon">${q.icon}</div>
+<div style="font-weight:800;font-size:14px;">${q.title}</div>
+</div>
+`;
+}).join("")}
+</div>
+`;
+}
+
+function renderAdmin(container) {
+const reqEntries = Object.entries(state.requests || {});
+const histEntries = Object.values(state.history || {}).sort((a,b) => (b.ts || 0) - (a.ts || 0)).slice(0, 25);
+const r = state.kids.riku;
+const s = state.kids.suzu;
+
+container.innerHTML = `
+<div class="admin-grid">
+<div class="card">
+<h3>🔔 承認待ちのお願い（${reqEntries.length}件）</h3>
+${reqEntries.length === 0 ? '<p style="color:#7a6855;font-size:14px;">いま申請中のものはありません。</p>' : reqEntries.map(([id, item]) => `
+<div class="req-item">
+<div>
+<strong>${item.kid === "riku" ? "🛡️ りくと" : "🎀 すず"}</strong>：${item.icon || ""} ${item.title}
+<span style="color:#b87d14;font-weight:800;">+${item.reward}円</span>
+<div style="font-size:11px;color:#8c7a67;">${item.time || ""}</div>
+</div>
+<div class="req-actions">
+<button class="btn-ng" onclick="rejectRequest('${id}')">おことわり</button>
+<button class="btn-ok" onclick="approveRequest('${id}')">OK 承認する</button>
+</div>
+</div>
+`).join("")}
+</div>
+
+<div class="card">
+<h3>💰 おかねの管理・手動調整</h3>
+<div class="kid-box-row" style="margin-bottom:14px;">
+<div class="kid-box">
+<strong>🛡️ りくと</strong>
+<div style="font-size:13px;margin:4px 0 8px;">いま ${r.balance}円 / 累計 ${r.cumulative}円</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;">
+<button class="btn-shop" style="padding:7px 10px;font-size:12px;" onclick="openSpendModal('riku')">引く</button>
+<button class="btn-nav" style="padding:7px 10px;font-size:12px;" onclick="addBonus('riku')">+ボーナス</button>
+</div>
+</div>
+<div class="kid-box suzu-box">
+<strong>🎀 すず</strong>
+<div style="font-size:13px;margin:4px 0 8px;">いま ${s.balance}円 / 累計 ${s.cumulative}円</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;">
+<button class="btn-shop-suzu" style="padding:7px 10px;font-size:12px;" onclick="openSpendModal('suzu')">引く</button>
+<button class="btn-nav" style="padding:7px 10px;font-size:12px;" onclick="addBonus('suzu')">+ボーナス</button>
+</div>
+</div>
+</div>
+
+<h3 style="margin-top:8px;">➕ 新しいお手伝いを追加</h3>
+<div style="display:grid;grid-template-columns:1fr 2fr 1fr 1fr;gap:6px;">
+<select id="newQuestKid"><option value="riku">りくと</option><option value="suzu">すず</option></select>
+<input id="newQuestTitle" placeholder="お手伝い名" style="padding:8px;border-radius:8px;border:1px solid #cbb9a3;">
+<input id="newQuestReward" type="number" value="20" step="10" style="padding:8px;border-radius:8px;border:1px solid #cbb9a3;">
+<input id="newQuestIcon" value="⭐" style="padding:8px;border-radius:8px;border:1px solid #cbb9a3;text-align:center;">
+</div>
+<button class="btn-admin" style="margin-top:8px;width:100%;" onclick="addCustomQuest()">追加する</button>
+</div>
+</div>
+
+<div class="card">
+<h3>📜 さいきんのりれき（おこづかい帳）</h3>
+<div class="history-list">
+${histEntries.length === 0 ? '<p style="color:#7a6855;">まだ履歴がありません。</p>' : histEntries.map(h => `
+<div class="history-row">
+<span>${h.time || ""} <strong>${h.kid === "riku" ? "りくと" : "すず"}</strong> ${h.text}</span>
+<strong style="color:${h.delta >= 0 ? "#2e9e5b" : "#c94a4a"};">${h.delta >= 0 ? "+" : ""}${h.delta}円</strong>
+</div>
+`).join("")}
+</div>
+</div>
+`;
+}
+
+render();
+</script>
+</body>
+</html>
